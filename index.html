@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Play</title>
+<style>
+/* BASE STYLES */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f2f5;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    transition: background 0.3s, color 0.3s;
+}
+.dark {
+    background:#121212;
+    color:white;
+}
+.container {
+    max-width: 720px;
+    margin: 50px auto;
+    padding: 30px;
+    background:white;
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    transition: background 0.3s, color 0.3s;
+}
+.dark .container {
+    background:#1f1f1f;
+    color:white;
+}
+h1 { margin-bottom: 15px; font-size: 2.2rem; }
+h2 { margin-bottom: 20px; font-size: 1.5rem; }
+
+/* BUTTONS */
+button {
+    padding: 12px 25px;
+    margin: 10px 5px;
+    border: none;
+    border-radius: 12px;
+    background: #007bff;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: 0.3s;
+}
+button:hover {
+    background: #0056b3;
+    transform: translateY(-2px);
+}
+.hidden { display:none; }
+
+/* OPTION CARDS */
+.option {
+    background:#f7f9fc;
+    margin:12px 0;
+    padding:15px;
+    border-radius:12px;
+    cursor:pointer;
+    text-align:left;
+    font-size:16px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    color: #000;
+}
+.option:hover { background:#e4ebf7; transform: translateY(-2px); }
+.highlight { border: 2px solid #007bff; }
+.correct { background:#c8e6c9; border: 2px solid #4caf50; }
+.wrong { background:#ffcdd2; border: 2px solid #f44336; }
+
+/* DARK MODE OPTIONS */
+.dark .option {
+    background:#2a2a2a;
+    color:white;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+.dark .option:hover { background:#3a3a3a; }
+
+/* PROGRESS BAR */
+.progress-bar {
+    width:100%;
+    background:#e0e0e0;
+    height:14px;
+    border-radius:12px;
+    margin-bottom:25px;
+}
+.progress {
+    height:14px;
+    width:0%;
+    border-radius:12px;
+    background: linear-gradient(90deg,#007bff,#00bfff);
+    transition:0.3s;
+}
+
+/* DARK MODE TOGGLE */
+.toggle-mode {
+    position: absolute;
+    top:20px;
+    right:20px;
+    background:#333;
+    padding:8px 15px;
+    border-radius:20px;
+    cursor:pointer;
+    color:white;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+.toggle-mode:hover { background:#555; }
+
+/* RECAP STYLING */
+#recapContent div { margin-bottom:20px; padding:15px; border-radius:12px; background:#f7f9fc; text-align:left; }
+.dark #recapContent div { background:#2a2a2a; }
+.option span { font-weight:500; }
+</style>
+</head>
+<body>
+<div class="toggle-mode" onclick="toggleMode()">🌙 Dark Mode</div>
+<div class="container">
+<h1>Quiz Play</h1>
+
+<!-- TOPIC SCREEN -->
+<div id="topic-screen">
+<h2>Select a Topic</h2>
+<button onclick="selectTopic('science')">Science</button>
+<button onclick="selectTopic('gk')">General Knowledge</button>
+<button onclick="selectTopic('math')">Math</button>
+<button onclick="selectTopic('sports')">Sports</button>
+<button onclick="selectTopic('tech')">Technology</button>
+<div id="startGameDiv" class="hidden">
+<button onclick="startGame()">Start Game</button>
+</div>
+</div>
+
+<!-- PROGRESS BAR -->
+<div id="progressContainer" class="hidden">
+<div class="progress-bar">
+<div id="progress" class="progress"></div>
+</div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen" class="hidden">
+<h2 id="question"></h2>
+<div id="options"></div>
+<button id="backBtn" onclick="prevQuestion()">Back</button>
+<button id="nextBtn" onclick="nextQuestion()">Next</button>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen" class="hidden">
+<h2>Your Score: <span id="score"></span></h2>
+<button onclick="showRecap()">Recap</button>
+<button onclick="restart()">Play Again</button>
+</div>
+
+<!-- RECAP SCREEN -->
+<div id="recap-screen" class="hidden">
+<h2>Quiz Recap</h2>
+<div id="recapContent"></div>
+<button onclick="restart()">Play Again</button>
+</div>
+</div>
+
+<!-- SOUND -->
+<audio id="clickSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_5e34c0a9d7.mp3"></audio>
+
+<script>
+function toggleMode(){ document.body.classList.toggle("dark"); }
+
+/* QUIZ DATA */
+const quizzes = {
+science:[
+{q:"What is H2O?",options:["Water","Hydrogen","Oxygen","Helium"],answer:"Water"},
+{q:"Sun is a ___?",options:["Star","Planet","Moon","Comet"],answer:"Star"},
+{q:"Which gas do we breathe in?",options:["Oxygen","CO2","Nitrogen","Hydrogen"],answer:"Oxygen"},
+{q:"Farthest planet?",options:["Neptune","Mars","Earth","Jupiter"],answer:"Neptune"},
+{q:"Galaxy we live in?",options:["Milky Way","Andromeda","Whirlpool","Triangulum"],answer:"Milky Way"},
+{q:"Boiling point of water?",options:["100°C","0°C","50°C","212°F"],answer:"100°C"},
+{q:"Light year measures?",options:["Distance","Time","Speed","Mass"],answer:"Distance"},
+{q:"Atomic number of Hydrogen?",options:["1","2","8","10"],answer:"1"}
+],
+gk:[
+{q:"Capital of India?",options:["Delhi","Mumbai","Kolkata","Chennai"],answer:"Delhi"},
+{q:"Largest continent?",options:["Asia","Europe","Africa","Antarctica"],answer:"Asia"},
+{q:"Longest river?",options:["Nile","Amazon","Ganga","Yangtze"],answer:"Nile"},
+{q:"National anthem writer?",options:["Tagore","Gandhi","Tilak","Nehru"],answer:"Tagore"},
+{q:"Currency of Japan?",options:["Yen","Dollar","Euro","Pound"],answer:"Yen"},
+{q:"Which ocean is largest?",options:["Pacific","Atlantic","Indian","Arctic"],answer:"Pacific"},
+{q:"Fastest land animal?",options:["Cheetah","Lion","Tiger","Leopard"],answer:"Cheetah"},
+{q:"Mount Everest height?",options:["8848m","8000m","9000m","8500m"],answer:"8848m"}
+],
+math:[
+{q:"15 × 4?",options:["45","60","55","50"],answer:"60"},
+{q:"Square of 12?",options:["144","124","132","120"],answer:"144"},
+{q:"100 ÷ 5?",options:["20","15","18","25"],answer:"20"},
+{q:"Cube of 3?",options:["12","27","18","30"],answer:"27"},
+{q:"8 + 6 × 2?",options:["20","16","18","22"],answer:"20"},
+{q:"Square root of 81?",options:["9","8","7","6"],answer:"9"},
+{q:"10% of 200?",options:["20","10","25","15"],answer:"20"},
+{q:"Value of π approx?",options:["3.14","3.15","3.13","3.16"],answer:"3.14"}
+],
+sports:[
+{q:"Players in cricket?",options:["11","9","12","10"],answer:"11"},
+{q:"Football GOAT?",options:["Messi","Ronaldo","Neymar","Mbappe"],answer:"Ronaldo"},
+{q:"Wimbledon held in?",options:["UK","USA","France","Australia"],answer:"UK"},
+{q:"Olympics every ___ years?",options:["4","3","5","2"],answer:"4"},
+{q:"Shuttlecock used in?",options:["Badminton","Tennis","Cricket","Squash"],answer:"Badminton"},
+{q:"World Cup held every?",options:["4 years","3 years","2 years","5 years"],answer:"4 years"},
+{q:"Basketball hoop height?",options:["10 ft","9 ft","11 ft","12 ft"],answer:"10 ft"},
+{q:"Tennis game point called?",options:["Love","Ace","Deuce","Volley"],answer:"Love"}
+],
+tech:[
+{q:"CPU stands for?",options:["Central Processing Unit","Control Power Unit","Core Process Utility","Computer Processing Unit"],answer:"Central Processing Unit"},
+{q:"Brain of computer?",options:["CPU","RAM","ROM","GPU"],answer:"CPU"},
+{q:"Founder of Microsoft?",options:["Bill Gates","Steve Jobs","Elon Musk","Mark Zuckerberg"],answer:"Bill Gates"},
+{q:"Binary uses?",options:["0 & 1","1 & 2","2 & 3","1 & 3"],answer:"0 & 1"},
+{q:"Apple Founder?",options:["Steve Jobs","Steve Wozniak","Tim Cook","Bill Gates"],answer:"Steve Jobs"},
+{q:"HTML stands for?",options:["Hyper Text Markup Language","Hyperlink Text Mark Language","Home Tool Markup Language","Hyper Text Madeup Language"],answer:"Hyper Text Markup Language"},
+{q:"RAM means?",options:["Random Access Memory","Read Access Memory","Run Access Memory","Real Access Memory"],answer:"Random Access Memory"},
+{q:"GPU stands for?",options:["Graphics Processing Unit","General Processing Unit","Graphical Power Unit","Graphics Performance Unit"],answer:"Graphics Processing Unit"}
+]
+};
+
+let selectedTopic=null;
+let currentQuiz=[];
+let index=0;
+let score=0;
+let userAnswers={};
+
+function selectTopic(topic){ selectedTopic=topic; document.getElementById("startGameDiv").classList.remove("hidden"); }
+function startGame(){ currentQuiz=quizzes[selectedTopic]; index=0; score=0; userAnswers={}; document.getElementById("topic-screen").classList.add("hidden"); document.getElementById("quiz-screen").classList.remove("hidden"); document.getElementById("progressContainer").classList.remove("hidden"); loadQuestion(); }
+
+function loadQuestion(){
+document.getElementById("clickSound").play();
+const q=currentQuiz[index];
+document.getElementById("question").innerText=q.q;
+const opt=document.getElementById("options"); opt.innerHTML="";
+q.options.forEach(o=>{
+const div=document.createElement("div");
+div.className="option"; div.innerHTML=`<span>${o}</span>`;
+if(userAnswers[index]===o) div.classList.add("highlight");
+div.onclick=()=>{ userAnswers[index]=o; loadQuestion(); };
+opt.appendChild(div);
+});
+updateProgress();
+}
+
+function nextQuestion(){ if(index<currentQuiz.length-1){ index++; loadQuestion(); } else finishQuiz(); }
+function prevQuestion(){ if(index>0){ index--; loadQuestion(); } }
+function finishQuiz(){ score=0; currentQuiz.forEach((q,i)=>{ if(userAnswers[i]===q.answer) score++; }); document.getElementById("quiz-screen").classList.add("hidden"); document.getElementById("result-screen").classList.remove("hidden"); document.getElementById("score").innerText=`${score} / ${currentQuiz.length}`; }
+function showRecap(){ document.getElementById("result-screen").classList.add("hidden"); document.getElementById("recap-screen").classList.remove("hidden"); const recapDiv=document.getElementById("recapContent"); recapDiv.innerHTML=""; currentQuiz.forEach((q,i)=>{ const qDiv=document.createElement("div"); qDiv.innerHTML=`<b>Q${i+1}: ${q.q}</b>`; q.options.forEach(opt=>{ const optDiv=document.createElement("div"); optDiv.className="option"; optDiv.innerHTML=`<span>${opt}</span>`; if(opt===q.answer) optDiv.classList.add("correct"); if(userAnswers[i] && userAnswers[i]!==q.answer && opt===userAnswers[i]) optDiv.classList.add("wrong"); qDiv.appendChild(optDiv); }); recapDiv.appendChild(qDiv); }); }
+function restart(){ document.getElementById("recap-screen").classList.add("hidden"); document.getElementById("result-screen").classList.add("hidden"); document.getElementById("topic-screen").classList.remove("hidden"); document.getElementById("startGameDiv").classList.add("hidden"); }
+function updateProgress(){ const percent=((index+1)/currentQuiz.length)*100; document.getElementById("progress").style.width=percent+"%"; }
+</script>
+</body>
+</html>
